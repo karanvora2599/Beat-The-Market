@@ -1,0 +1,205 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.91in,right=0.91in,top=0.94in,bottom=0.92in,headheight=15pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage{xcolor,graphicx,booktabs,amsmath,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142D44}
+\definecolor{sea}{HTML}{00665F}
+\definecolor{slate}{HTML}{42576A}
+\definecolor{line}{HTML}{CBD8DF}
+\hypersetup{pdftitle={SPY intraday momentum and alpha decay},pdfauthor={BeatTheMarket},colorlinks=true,urlcolor=sea,linkcolor=sea}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink} SPY \quad / \quad INTRADAY MOMENTUM}
+\fancyhead[R]{\small\sffamily\color{slate} December 2026 \quad / \quad Research note}
+\fancyfoot[L]{\small\sffamily\color{slate} Nasdaq XNAS.ITCH \quad / \quad May 2018 to December 2026}
+\fancyfoot[R]{\small\sffamily\bfseries\color{sea} \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.21}
+\renewcommand{\baselinestretch}{1.06}
+\raggedbottom
+\newcommand{\pagehead}[2]{\noindent{\sffamily\bfseries\color{sea}\small #1\par}\vspace{1pt}{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\large\sffamily\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\lead}[1]{{\bfseries\color{sea}#1}}
+\newcommand{\detail}[1]{\par{\small\color{slate}#1\par}}
+\newcommand{\fig}[2]{\par\noindent\makebox[\linewidth]{\includegraphics[width=#2\linewidth]{figures/#1.png}}\par}
+\newenvironment{data}[1]{\par\begingroup\small\sffamily\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\begin{document}
+\pagehead{01 \quad / \quad MAIN FINDINGS}{SPY intraday momentum and alpha decay}
+\lead{The strategy held up for the first year after the paper appeared. By the end of the second year, it had given back that gain.} Starting at the May 10, 2024 close, the dynamic strategy with Nasdaq Level 2 (L2) execution gained 25.20\% in 252 sessions. After 504 sessions its cumulative return was $-0.61$\%. It finished the 660-session period at $+2.84$\%, against $+41.36$\% for SPY before dividends.
+\fig{post}{.96}
+\begin{data}{lrrr}
+Through & Sessions & Dynamic L2 & SPY price \\\midrule
+August 12, 2024 & 63 & 6.31\% & 2.38\%\\
+November 8, 2024 & 126 & 14.90\% & 14.86\%\\
+May 14, 2025 & 252 & 25.20\% & 12.81\%\\
+May 15, 2026 & 504 & $-0.61$\% & 41.91\%\\
+December 29, 2026 & 660 & 2.84\% & 41.36\%\\
+\end{data}
+\detail{Each row starts at the same close. The chart rebases the existing full-history portfolios at that close. The first version of the paper is dated May 10, 2024. The first following session was May 13.}
+\sub{Three findings that affect interpretation}
+\lead{The timing is uncertain.} Annualized SPY-adjusted alpha fell by 17.44 percentage points across the publication split. Its 95\% interval includes zero. This one historical path cannot establish a fixed expiration date for the strategy.
+
+\lead{Price momentum survived at very short horizons.} Two seconds after a signal, the later sample showed a favorable 0.36 basis point midpoint move. Crossing the spread and paying commissions produced an estimated loss of 0.21 basis points on one share.
+
+\lead{Faster trading raised turnover.} One-minute decisions generated 8,504 round trips versus 1,889 at 30 minutes. Adding half a basis point per side made the one-minute version lose money over the full sample.
+\newpage
+\pagehead{02 \quad / \quad MARKET ADJUSTMENT}{How much alpha remained}
+The dynamic portfolio targets 2\% daily volatility and can hold four times its opening equity. Comparing its growth directly with an unleveraged index mixes the trading effect with changes in exposure. A daily regression separates the average linear relationship with SPY from the remaining return.
+\begin{data}{lrrrrr}
+Period & Days & CAGR & Sharpe & Beta & Annual alpha with 95\% interval\\\midrule
+Full history & 2,163 & 15.09\% & 1.04 & $-0.070$ & 16.02\% \quad [6.81, 25.24]\\
+Before May 13, 2024 & 1,503 & 21.85\% & 1.44 & $-0.052$ & 21.46\% \quad [10.77, 32.16]\\
+From May 13, 2024 & 660 & 1.07\% & 0.14 & $-0.131$ & 4.02\% \quad [$-13.41$, 21.45]\\
+From January 2025 & 499 & $-6.18$\% & $-0.36$ & $-0.098$ & $-4.02$\% \quad [$-23.78$, 15.74]\\
+\end{data}
+\detail{CAGR is compound annual growth. Alpha is an annualized arithmetic intercept. The January 2025 sample is a retrospective subset of the later period. Intervals use ten Newey--West lags.}
+\fig{rolling_alpha}{.97}
+\sub{Testing the change directly}
+Let $r_t$ be the net daily strategy return, $m_t$ the daily SPY price return and $D_t$ an indicator for the period beginning May 13, 2024. The fitted model allows market exposure to change at the same date as the intercept.
+\[
+r_t = a + b m_t + cD_t + d(D_t m_t) + e_t .
+\]
+The annualized change $252c$ was $-17.44$ percentage points, with a 95\% interval of $[-37.89,+3.01]$ points and a two-sided $p=0.095$. Using 5, 21 or 63 lags gave $p$ values of 0.103, 0.073 and 0.060. The data support a large possible decline but also allow a small increase.
+
+The rolling estimates ended at $-2.61$\% over 252 sessions and $-3.64$\% over 504. The last positive 252-session alpha occurred on December 19, 2025. Adjacent estimates share most of their observations.
+\newpage
+\pagehead{03 \quad / \quad PERSISTENCE}{What different holding periods showed}
+\lead{A strong quarter coexisted with weak one-year and two-year results.} The latest 63 sessions returned 11.20\%. An investor who began 252 sessions before the end still lost 4.80\%. These are trailing portfolio returns with repeated trading and daily liquidation.
+\begin{data}{rrrrrrr}
+Sessions & Windows & Positive & Median & Worst & Best & Latest\\\midrule
+21 & 2,143 & 60.9\% & 1.03\% & $-9.18$\% & 15.64\% & 2.55\%\\
+63 & 2,101 & 72.6\% & 4.33\% & $-11.46$\% & 31.79\% & 11.20\%\\
+126 & 2,038 & 78.6\% & 8.70\% & $-16.03$\% & 34.94\% & 2.06\%\\
+252 & 1,912 & 84.5\% & 19.81\% & $-22.83$\% & 43.69\% & $-4.80$\%\\
+504 & 1,660 & 90.0\% & 44.13\% & $-18.14$\% & 85.42\% & $-11.07$\%\\
+\end{data}
+\detail{All possible overlapping windows of daily L2 returns. The percentages describe this history. They are unsuitable as estimates of independent success probabilities.}
+\sub{Did a profitable year predict the next quarter}
+Every 63 sessions, starting after the first 252 sessions, the test classified the preceding year using only the information available at that point. It then measured the next 63 sessions without changing the strategy. The 30 forward periods do not overlap.
+\begin{data}{lrrrr}
+Preceding 252 sessions & Tests & Profitable & Mean next return & Median\\\midrule
+Positive & 26 & 21 & 4.16\% & 4.97\%\\
+Zero or negative & 4 & 1 & $-2.28$\% & $-3.12$\%\\
+\end{data}
+The negative group contains only four observations, all near the end of the sample. A rule that switched off trading after a losing year would be based on very little independent evidence. It also would have missed the final positive test quarter.
+\sub{Dependence on exceptional trading days}
+The stress test sets the best daily returns to zero and compounds the remaining returns unchanged. It holds subsequent percentage returns fixed and makes no claim that the largest gains could be identified in advance.
+\begin{data}{lrrrr}
+Cumulative return & Original & Best day flat & Top 5 flat & Top 10 flat\\\midrule
+Full history & 234.21\% & 205.18\% & 130.05\% & 78.61\%\\
+From May 13, 2024 & 2.84\% & $-6.10$\% & $-23.34$\% & $-34.84$\%\\
+\end{data}
+The best later session was October 10, 2025, with a 9.51\% gain. The later period's small net profit depended on capturing that session. Over the entire history the portfolio remained profitable even after the ten strongest days were set to zero.
+\newpage
+\pagehead{04 \quad / \quad EVENT LEVEL TEST}{The first two seconds after entry}
+Databento supplied \lead{2,114,384 Nasdaq book updates} around 1,889 entries on 1,292 days. The first observation was the first update at least 50 milliseconds after the decision. The median arrival was 53.13 ms. The test used the last available quote at or before each horizon. At 100 ms, 58 entries had no initial quote yet.
+\sub{Average directional move in basis points}
+\begin{data}{lrrrrrr}
+& & \multicolumn{2}{c}{All entries} & \multicolumn{2}{c}{Before publication} & Later\\
+Horizon & Count & Mid & Net & Mid & Net & Mid / net\\\midrule
+100 ms & 1,831 & 0.039 & $-0.578$ & 0.038 & $-0.607$ & 0.041 / $-0.514$\\
+250 ms & 1,887 & 0.282 & $-0.335$ & 0.318 & $-0.326$ & 0.201 / $-0.353$\\
+500 ms & 1,889 & 0.448 & $-0.171$ & 0.535 & $-0.110$ & 0.257 / $-0.302$\\
+1 second & 1,889 & 0.620 & $-0.002$ & 0.734 & 0.088 & 0.370 / $-0.199$\\
+2 seconds & 1,889 & 0.672 & 0.048 & 0.814 & 0.165 & 0.360 / $-0.210$\\
+\end{data}
+\detail{One basis point (bp) is 0.01\%. Mid measures the signed change in the midpoint of the best bid and offer. Net measures a hypothetical one-share trade across both spreads with \$0.0035 per share charged on each side. All columns use the same signal direction.}
+\sub{Which changes survived the uncertainty test}
+At two seconds, the midpoint moved 0.814 bp in the signal direction before the split and 0.360 bp afterward. The direct difference was $-0.454$ bp. Its simultaneous 95\% interval was $[-0.798,-0.111]$ bp. The measured decline also excluded zero at 500 ms and one second.
+\begin{data}{lrrr}
+Two-second measure & Earlier mean & Later mean & Change with 95\% interval\\\midrule
+Signed midpoint & 0.814 & 0.360 & $-0.454$ \quad [$-0.798$, $-0.111$]\\
+One-share net & 0.165 & $-0.210$ & $-0.375$ \quad [$-0.721$, $-0.030$]\\
+\end{data}
+The later one-share result alone had an interval of $[-0.513,+0.093]$ bp. A decline relative to the earlier period is better supported than a claim that the later mean is strictly negative. None of the five later net estimates had a positive lower bound.
+\sub{What this test measures}
+For a long signal, the hypothetical trade buys at the offer and sells at the bid. The short test reverses those sides. The calculation ignores order size, routing, minimum fees and additional exit latency. It isolates spread and commission effects at the top of one venue's book. It cannot establish executable profits for leveraged positions.
+
+These are event windows around the original entries. They do not cover every tick of every trading day or recalculate the noise bands on every order book change.
+\newpage
+\pagehead{05 \quad / \quad INTRADAY MOMENTUM}{How far prices moved after entry}
+To compare the same signals at every horizon through two hours, the test retained 1,605 entries with complete observations, including 1,095 earlier and 510 later entries. Each move uses the trade direction, so a falling price after a short signal counts as positive.
+\fig{momentum}{.94}
+\detail{Shading shows 95\% simultaneous bands across the seven horizons in each period. The reference is the opening trade of the minute beginning at the decision time. Each endpoint is the closing trade of the last completed minute. Intermediate strategy exits are ignored.}
+\begin{data}{rrrrr}
+Minutes & Earlier move & Later move & Later net proxy & 95\% interval on proxy\\\midrule
+1 & 0.07 & 0.11 & $-0.63$ & [$-1.44$, 0.19]\\
+5 & 1.18 & 0.50 & $-0.24$ & [$-2.04$, 1.56]\\
+15 & 1.24 & 0.18 & $-0.56$ & [$-2.78$, 1.65]\\
+30 & 1.36 & 0.51 & $-0.23$ & [$-2.79$, 2.34]\\
+60 & 2.57 & 1.35 & 0.61 & [$-2.87$, 4.09]\\
+90 & 1.66 & $-0.40$ & $-1.14$ & [$-4.96$, 2.69]\\
+120 & 2.62 & 0.75 & 0.01 & [$-4.87$, 4.89]\\
+\end{data}
+\detail{Values are basis points per entry without leverage. The proxy uses the simulated L2 entry, the endpoint trade price less adverse exit slippage of \$0.001 per share, and both commissions. It does not simulate exit depth.}
+\sub{The data do not identify a stable half life}
+The later average move rose through some horizons and reversed at others. No direct change across the seven matched minute horizons excluded zero. Fitting a single exponential decay rate would imply more precision than the observations support.
+
+Allowing the sample to vary by time remaining before the close yielded 439 later entries at three hours and 366 at four. The four-hour net estimate was 2.58 bp with a band of $[-7.06,+12.21]$ bp. Early entries dominate that comparison, so it cannot establish an advantage for a four-hour hold.
+\newpage
+\pagehead{06 \quad / \quad EXECUTION SENSITIVITY}{Faster decisions and higher costs}
+The strategy first evaluates at 10:00 a.m. New York time on every schedule. It then checks entries, exits and reversals at the chosen interval until the session close. Each signal uses the most recently completed minute. All variants retain the same volatility target, gap adjustment, regular-hours VWAP and 14-observation lookback.
+\sub{Six decision schedules using minute fills}
+\begin{data}{rrrrrrr}
+Minutes & Trades & Full CAGR & Sharpe & Worst drawdown & Later CAGR & Since 2025\\\midrule
+1 & 8,504 & 14.19\% & 0.94 & $-24.16$\% & 5.58\% & $-2.59$\%\\
+5 & 4,124 & 14.65\% & 0.99 & $-17.81$\% & 4.39\% & $-2.22$\%\\
+10 & 2,954 & 18.42\% & 1.23 & $-16.02$\% & 3.53\% & $-1.36$\%\\
+15 & 2,526 & 17.47\% & 1.17 & $-27.21$\% & 2.01\% & $-6.76$\%\\
+30 & 1,889 & 19.92\% & 1.33 & $-23.16$\% & 5.93\% & $-1.89$\%\\
+60 & 1,396 & 16.93\% & 1.20 & $-19.36$\% & 7.18\% & 1.37\%\\
+\end{data}
+\detail{Trades are full-history round trips. Both rightmost columns are annualized compound returns. Later begins May 13, 2024. The 30-minute control reproduced each of the 2,163 original bar-model daily returns within $10^{-10}$.}
+\sub{How much execution assumptions changed later returns}
+For the later period, each row compares compound annual growth under additional trading costs or a one-minute execution delay. The default model already charges \$0.0035 commission and \$0.001 adverse slippage per share per side. The extra costs apply to the value traded on each side, including liquidation.
+\begin{data}{rrrrrr}
+Minutes & Default & Delay only & Extra 0.5 bp & Extra 1 bp & Delay and 0.5 bp\\\midrule
+1 & 5.58\% & 1.76\% & $-19.13$\% & $-37.64$\% & $-21.95$\%\\
+5 & 4.39\% & 0.89\% & $-8.21$\% & $-19.27$\% & $-11.29$\%\\
+10 & 3.53\% & $-0.28$\% & $-5.66$\% & $-14.05$\% & $-9.14$\%\\
+15 & 2.01\% & $-4.21$\% & $-5.86$\% & $-13.13$\% & $-11.60$\%\\
+30 & 5.93\% & 4.14\% & $-0.24$\% & $-6.05$\% & $-1.93$\%\\
+60 & 7.18\% & 3.56\% & 2.56\% & $-1.85$\% & $-0.90$\%\\
+\end{data}
+\lead{One minute was especially sensitive.} Over the full period its 14.19\% CAGR fell to $-10.72$\% with another 0.5 bp per side. The 30-minute control fell from 19.92\% to 13.48\%. The one-hour schedule had the strongest later default return, but the combined delay and half-basis-point penalty erased it.
+
+These 36 scenarios are exploratory comparisons. They use minute trades as fill references, not new L2 simulations for every alternative order. An interval selected from this table needs a fresh test period before its apparent advantage can be treated as independent evidence.
+\newpage
+\pagehead{07 \quad / \quad ROBUSTNESS}{Was there a distinct break}
+The full-sample SPY regression leaves a series of daily residual returns. The largest absolute cumulative departure from the fitted mean occurred at the April 24, 2025 close. That date also marked the historical equity peak. Selecting a date from the largest observed change can exaggerate the evidence for a break.
+\sub{Accounting for the search across dates}
+The test scanned every split leaving at least 252 sessions on each side. For each of 10,000 circular block resamples it repeated the entire search using centered residuals. The table gives the frequency with which the simulated maximum matched or exceeded the historical maximum, with a one-count correction.
+\begin{data}{lrrrr}
+Block length in sessions & 5 & 10 & 21 & 63\\\midrule
+Search-adjusted $p$ value & 0.175 & 0.147 & 0.110 & 0.090\\
+\end{data}
+The scan did not reject a stable residual process at 5\% under any of these block lengths. In contrast, imposing January 2025 as the split gave a nominal $p=0.022$ for an alpha change. That date was chosen after seeing losses. It is a diagnostic, not an independent confirmation. The scan and regression use different statistics and test different hypotheses.
+\sub{Performance within prior volatility ranges}
+The following averages use the previous 14 daily returns to classify each session before it opens. They include sessions with no position. Each number is net daily strategy return in basis points, with portfolio leverage applied.
+\begin{data}{lrrrr}
+Prior daily volatility & Earlier days & Earlier mean & Later days & Later mean\\\midrule
+Up to 0.5\% & 196 & 11.66 & 82 & 7.61\\
+Above 0.5\% to 1\% & 686 & 8.41 & 414 & 0.74\\
+Above 1\% to 2\% & 543 & 8.50 & 144 & $-5.34$\\
+Above 2\% & 78 & $-3.45$ & 20 & 19.67\\
+\end{data}
+The two middle ranges accounted for 558 of 660 later sessions. Average performance weakened in both. Only 20 later days fell into the highest range, too few to justify adopting a high-volatility filter from this comparison.
+\sub{Sizing and exits also mattered}
+The dynamic L2 strategy lost 11.86\% from January 2025 through the end. With the same entry and exit rules but fixed one-times exposure, the cumulative result was $+2.42$\%. A fixed-size strategy that held until an opposite-band signal gained 14.85\%. SPY gained 25.64\%. The loss therefore depended in part on the sizing and exit choices. The results do not establish that a switch to another rule would improve future performance.
+\newpage
+\pagehead{08 \quad / \quad METHODS AND REPLICATION}{How to interpret and reproduce the tests}
+\sub{Strategy and market data}
+The study uses SPY on Nasdaq XNAS.ITCH. May 1--21, 2018 provided warm-up history. The performance sample runs from May 22, 2018 through December 29, 2026. The noise width is the mean absolute move from the open at the same minute over the prior 14 observations. The upper and lower bands apply that percentage to the higher and lower of today's open and yesterday's close, respectively.
+
+At each half hour the strategy goes long above both the upper band and regular-session VWAP, short below both the lower band and VWAP, and flat otherwise. Shares equal opening equity times the lesser of four and 2\% divided by prior 14-day sample volatility, divided by opening price and rounded down. Positions close every session.
+
+The L2 model consumes ten displayed levels after 50 ms. It uses later displayed size increases over a two-second window for 83 dynamic orders. Scheduled liquidation uses the final regular print with adverse slippage. The model omits hidden liquidity, market feedback, financing, borrow, taxes and dividends. The daily benchmark uses SPY price changes and a zero cash rate. Results do not represent live fills.
+\sub{Missing observations and statistical limits}
+Sixty-six minutes were absent across eleven sessions. No synthetic trades were inserted. At a missing signal minute the strategy kept its position. A pending minute-model order waited for the next available print within the session. The source flagged May 1, 2018, July 7 and October 26, 2021, and September 19, 2022 for degraded quality. These dates stayed in the sample.
+
+For event means, 10,000 circular resamples of ten-session blocks retain same-day signals together, including their overlapping horizons. The 95\% bands use the 95th percentile of the maximum absolute standardized bootstrap deviation over horizons within a model, sample and cohort. Earlier and later blocks were resampled separately for direct differences. Bands do not adjust across every model or analysis in this report.
+
+The paper's first-version date supplies a historical reference. All outcomes were available when this analysis was designed. The later data are a retrospective check, not a prospective trial. The defensible next test is to freeze the rules and track subsequent fills, spread costs and daily net returns against a preselected benchmark.
+\sub{Reproduction and references}
+\detail{Follow the \href{https://github.com/karanvora2599/Beat-The-Market}{repository guide} to build the historical caches and run the two original simulations. Then run \texttt{python -m btm.decay}, \texttt{python -m btm.frequency} and \texttt{python -m btm.tick\_study}. For missing quote windows the optional \texttt{--fetch-zero-cost} flag requires a zero estimate. Tables and underlying series are written to \texttt{results/decay/}.}
+\detail{Strategy source: C. Zarattini, A. Aziz and A. Barbon, \emph{Beat the Market}, first version May 10, 2024, revised September 22, 2025, pp. 6--15. Data and methods: \href{https://databento.com/docs/schemas/ohlcv}{Databento OHLCV}, \href{https://databento.com/docs/schemas/mbp-10}{MBP-10}, \href{https://www.statsmodels.org/dev/generated/statsmodels.stats.sandwich_covariance.cov_hac.html}{Newey--West covariance} and \href{https://bashtage.github.io/arch/devel/bootstrap/timeseries-bootstraps.html}{circular block resampling}.}
+\end{document}

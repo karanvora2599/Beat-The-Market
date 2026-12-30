@@ -2,9 +2,10 @@
 
 Python backtester for the SPY intraday momentum strategy in *Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF (SPY)* by Carlo Zarattini, Andrew Aziz and Andrea Barbon. The main comparison follows Table 3 on page 15. Each run produces three independent strategy portfolios and a buy-and-hold benchmark. No brokerage connection or live order placement is included.
 
-[Download the full SPY backtest report (Word)](reports/SPY_Backtest_Findings.docx)
+## Research reports
 
-The report compares all three strategies against buy and hold across 2,163 sessions from May 22, 2018 through December 29, 2026. It includes minute and Level 2 execution results, annual returns, drawdowns, and data limitations.
+- [Original backtest findings (Word)](reports/SPY_Backtest_Findings.docx) compares all three strategies against buy and hold across 2,163 sessions from May 22, 2018 through December 29, 2026.
+- [SPY intraday momentum and alpha decay (PDF)](reports/SPY_Alpha_Decay.pdf) covers the publication split, alpha, rolling returns, six trading intervals and the first two seconds of Nasdaq book updates around each entry. The [LaTeX source](reports/SPY_Alpha_Decay.tex) uses the three images in [reports/figures](reports/figures). Build from the project root with `tectonic reports/SPY_Alpha_Decay.tex`.
 
 ## Start here
 
@@ -72,6 +73,24 @@ Both run commands are offline. On a fresh checkout, download the bars first, the
 **Gaps.** The default `MAX_MISSING_MINUTES=0` requires complete data. A positive setting allows up to that many missing internal minutes per session. Session opens, closes and execution minutes after valid signals remain mandatory. The time grid stays fixed. VWAP uses only observed bars. A missing signal minute leaves the current exposure in place until the next checkpoint, and contributes no observation to that time slot's rolling mean. The cumulative count appears in `signals.csv` as `missing_minutes`.
 
 **L2 replay.** With `--replay`, if the first ten levels are insufficient, the simulator uses the rest of the same two-second window. It sweeps newly displayed quantities at each price, counting only positive changes since the previous observation. A price moving outside the ten levels retains its last known size. Orders still unfilled after the window cause an error. Fills spanning updates are marked `mbp-10-replay` and timestamped at completion. This assumes immediate access to displayed liquidity and no market response to prior fills. It does not reconstruct queue position or guarantee a tradable execution.
+
+### Test signal durability
+
+Run the following commands after reproducing the full-history runs above. The tools read the saved settings from those runs. Refresh the development installation if upgrading from an earlier version, since the statistical tests require statsmodels.
+
+```powershell
+& $python -m btm.decay
+& $python -m btm.frequency
+& $python -m btm.tick_study --fetch-zero-cost
+```
+
+The first two commands work offline. The last command can make thousands of small historical requests. It checks the quote for the entire enclosing MBP-10 interval and refuses to fetch when the quote is nonzero. It reuses cached depth windows and saves only the best bid and ask from additional updates. Omit `--fetch-zero-cost` for a strictly offline rerun. All outputs are under `results/decay/`.
+
+- `periods.csv`, `changes.csv` and `break_scan.csv` report annualized daily regression intercepts against SPY, with zero cash yield, Newey–West uncertainty and a separate exploratory break test. The main cutoff is May 13, 2024, the first trading day after the date on the first paper version. January 2025 is retrospective. A maximum cumulative residual test scans dates leaving 252 observations on either side. The null uses circular blocks of stationary residuals. It accounts for the date search only.
+- `since_publication.csv`, `rolling.csv`, `windows.csv`, `forward_quarters.csv`, `risk_buckets.csv` and `concentration.csv` measure the holding experience, trailing performance, fixed forward tests, prior volatility and dependence on the best days. The 63-session forward periods do not overlap. Their preceding 252-session lookbacks do.
+- `momentum.csv` and `ticks.csv` measure direction-adjusted moves from entry, ignoring exits in the actual strategy. Matched entries have observations at every minute horizon through 120 minutes. Eligible samples vary by horizon. Simultaneous 95% bands use 10,000 circular resamples of ten-session blocks, drawing all same-day events together and taking the maximum absolute standardized deviation across horizons within each model, cohort and period. The tick study records the first quote from 50 ms and the latest quote at each cutoff through two seconds. The one-share crossing test includes both commissions.
+- `momentum_changes.csv` and `tick_changes.csv` test later minus earlier means directly by independently resampling the two time blocks. The changes are in basis points. The minute test uses matched entries.
+- `frequency.csv` and `frequency_daily.csv` compare six schedules starting at 10 a.m., two execution delays and three additional cost assumptions. The 30-minute baseline must match the original bar simulation every day. All alternatives use minute data. They are exploratory sensitivity tests and have no claim to optimality.
 
 ### Local bars
 
