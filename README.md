@@ -2,9 +2,13 @@
 
 Python backtester for the SPY intraday momentum strategy in *Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF (SPY)* by Carlo Zarattini, Andrew Aziz and Andrea Barbon. The main comparison follows Table 3 on page 15. Each run produces three independent strategy portfolios and a buy-and-hold benchmark. No brokerage connection or live order placement is included.
 
+[Download the full SPY backtest report (Word)](reports/SPY_Backtest_Findings.docx)
+
+The report compares all three strategies against buy and hold across 2,163 sessions from May 22, 2018 through December 29, 2026. It includes minute and Level 2 execution results, annual returns, drawdowns, and data limitations.
+
 ## Start here
 
-Use Python 3.11 or newer. The commands below use PowerShell from the project root. If you already have the prepared `.venv`, start at the demo command. For a fresh installation run
+Use Python 3.11 or newer. The commands below use PowerShell from the project root. For a fresh installation run
 
 ```powershell
 py -3.12 -m venv .venv

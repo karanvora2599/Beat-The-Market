@@ -1,0 +1,42 @@
+# Secrets and machine-local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Market data, research inputs and generated reports
+/Beat_the.pdf
+/data/
+/results/
+/tmp/
+*.dbn
+*.dbn.zst
+*.parquet
+*.csv
+*.csv.gz
+*.log
+
+# Python
+.venv*/
+venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+.ipynb_checkpoints/
+
+# Editors and OS
+~$*.docx
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

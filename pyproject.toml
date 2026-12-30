@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beat-the-market"
+version = "0.1.0"
+description = "SPY intraday momentum research with Databento bars and optional MBP-10 execution"
+requires-python = ">=3.11"
+dependencies = [
+    "databento>=0.60,<1",
+    "exchange-calendars>=4.8,<5",
+    "matplotlib>=3.8,<4",
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<4",
+    "python-dotenv>=1.0,<2",
+    "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+
+[project.scripts]
+btm = "btm.__main__:main"
+
+[tool.setuptools]
+packages = ["btm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "C4", "BLE"]
