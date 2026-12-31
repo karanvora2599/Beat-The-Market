@@ -135,3 +135,7 @@ Returns and drawdowns are decimal fractions. Drawdown is signed from the running
 ## Development
 
 The package separates session preparation (`market.py`), signal and portfolio logic (`strategy.py`), data access and depth (`vendor.py`), and reporting (`report.py`). Run `python -m pytest -q` and `python -m ruff check btm tests` from an activated development environment. Tests generate their own records, exercise the Databento decoder and mock the network. The supplied paper, secrets, caches and reports stay outside version control.
+
+## License
+
+Beat the Market is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).
