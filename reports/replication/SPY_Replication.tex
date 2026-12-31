@@ -1,0 +1,432 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=.86in,right=.86in,top=.87in,bottom=.83in,headheight=15pt,headsep=16pt,footskip=27pt]{geometry}
+\usepackage{booktabs,xcolor,graphicx,fancyhdr,amsmath,hyperref}
+\definecolor{ink}{HTML}{16344C}
+\definecolor{sea}{HTML}{006D65}
+\definecolor{muted}{HTML}{486174}
+\definecolor{rust}{HTML}{AB421F}
+\definecolor{rulegray}{HTML}{C7D6DD}
+\hypersetup{pdftitle={SPY intraday momentum | Replication and durability},pdfauthor={Beat the Market research},colorlinks=true,linkcolor=sea,urlcolor=sea}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink} BEAT THE MARKET \quad / \quad SPY}
+\fancyhead[R]{\small\sffamily\color{muted} Replication study \quad 31 December 2026}
+\fancyfoot[L]{\small\sffamily\color{muted} Fixed trading rules \quad / \quad Historical simulation}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\arraystretch}{1.19}
+\renewcommand{\baselinestretch}{1.055}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\newcommand{\head}[2]{\pdfbookmark[1]{#2}{sec\thepage}{\sffamily\bfseries\small\color{sea}#1\par}{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont #2\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{2pt}{\large\sffamily\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\key}[1]{{\color{sea}\bfseries #1}}
+\newcommand{\note}[1]{\par{\small\color{muted}#1\par}}
+\newcommand{\fig}[2][.98]{\par\noindent\makebox[\linewidth]{\includegraphics[width=#1\linewidth]{#2.png}}\par}
+\newenvironment{tab}[1]{\par\begingroup\small\sffamily\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\go}[2]{\clearpage\head{#1}{#2}}
+\begin{document}
+\head{01 \quad / \quad RESEARCH FINDINGS}{SPY intraday momentum}
+{\sffamily\Large\color{muted}Can the published strategy be replicated?\par}
+\key{The monthly pattern replicates closely. The recent returns are far weaker.}
+Over 87 comparable months, the dynamic strategy on Nasdaq minute bars tracked the authors' monthly results with a correlation of 0.992. The two series agreed on direction in 84 months. Small return differences still compounded into a meaningful gap.
+
+\fig{capital}
+\note{Each line starts from \$100 at the May 22, 2018 open. The portfolios trade independently through December 29, 2026. Depth uses a simulated Nasdaq order book. SPY excludes dividends.}
+\begin{tab}{lrrrr}
+Dynamic strategy & Sessions & Bar return & Depth return & SPY return\\\midrule
+Full Nasdaq history & 2,163 & 375.54\% &234.21\% &168.75\%\\
+From May 13, 2024 & 660 &16.29\% &2.84\% &41.36\%\\
+From September 2025 &334 &$-5.15$\% &$-10.52$\% &14.14\%\\
+\end{tab}
+\sub{What the evidence supports}
+The full sample shows positive market-adjusted returns under both execution models. After publication, both 95\% alpha intervals include zero. The decline matters economically, but neither a fixed-date test nor a search for a break establishes a permanent change at the 5\% level.
+
+The original IQFeed records were unavailable. Three SPY sources cover 206 of 220 reported months in separate windows. The original 17-year total remains unverified.
+\note{Rules and trade checks, pp. 2--4 \quad Monthly results and feeds, pp. 5--6 \quad Durability, pp. 7--10 \quad Trade and risk analysis, pp. 11--16 \quad Execution and reproduction, pp. 17--18}
+
+\go{02 \quad / \quad STUDY DESIGN}{How the paper was tested}
+\key{The trading code and its parameters stayed fixed.} Every test starts with the rules in Sections 2--3 and Tables 1--4 of Zarattini, Aziz and Barbon [1]. The dynamic portfolio is the main research subject. The other two portfolios isolate the effects of the exit rule and sizing.
+\sub{Information available at a decision}
+At each half hour from 10:00 Eastern, the signal uses the minute that just ended. At 10:00 this means the 09:59 bar. For checkpoint $h$ and day $t$, let $O$ be the regular open, $C$ the prior session close and $P$ the completed price. Use the prior 14 available observations at the same local time.
+\[
+s_{t,h}=\frac{1}{14}\sum_{i=1}^{14}\left|\frac{P_{t-i,h}}{O_{t-i}}-1\right|,\quad
+U=\max(O_t,C_{t-1})(1+s_{t,h}),\quad
+L=\min(O_t,C_{t-1})(1-s_{t,h}).
+\]
+Regular-session VWAP weights each minute's average of high, low and close by reported volume. Overnight gaps enter the boundaries. The band multiplier is one.
+\begin{tab}{lp{4.64in}}
+Portfolio & Action at the checkpoint\\\midrule
+Opposite band & Go long above $U$ or short below $L$. Hold inside the area. A move through the opposite boundary reverses the trade.\\
+Band + VWAP & Hold long above both $U$ and VWAP, short below both $L$ and VWAP. Otherwise exit. Equality leaves this portfolio flat.\\
+Dynamic & Use the same positions as Band + VWAP, scaled to recent volatility.\\
+SPY & Buy fractional shares at the initial open and mark at each close.\\
+\end{tab}
+\sub{Shares, timing and costs}
+Each portfolio starts with \$100,000. Daily shares equal the floor of previous equity times leverage divided by the open. The fixed portfolios use $1\times$. Dynamic leverage is $\min(4,0.02/\hat{\sigma})$, where $\hat{\sigma}$ is the sample standard deviation of 14 prior daily simple returns. Zero volatility uses the cap. Shares stay fixed during the session.
+
+The bar run pays the next minute's open with \$0.001 adverse slippage and \$0.0035 commission per share per side. A reversal pays both sides. Positions close on the final regular print with adverse slippage, including early closes. Depth replaces only the intraday fill assumption.
+\note{The paper specifies the principal rules and costs. Bar timing, strict equality, the minute VWAP proxy and treatment of gaps are implementation conventions. No filters, optimized parameters or alternate entry schedules enter the reported strategy.}
+
+\go{03 \quad / \quad PORTFOLIO REPLICATION}{What the headline figures measure}
+The paper's main sample covers May 2007 through April 2024. Our continuous Nasdaq overlap starts on May 22, 2018. Its 1,495 sessions cover a different market history. Comparing those two cumulative returns directly would confound the strategy with the length of the sample.
+\sub{Published results for the original window}
+\begin{tab}{lrrrrrr}
+Portfolio & Total & IRR & Vol. & Sharpe & Max. loss$^*$ & Trades\\\midrule
+Opposite band &178\%&6.2\%&10.9\%&0.61&21\%&5,494\\
+Band + VWAP &380\%&9.7\%&7.7\%&1.24&12\%&7,668\\
+Dynamic &1,985\%&19.6\%&14.3\%&1.33&25\%&7,668\\
+SPY &227\%&7.2\%&20.2\%&0.45&56\%&---\\
+\end{tab}
+\sub{Nasdaq bars through April 30, 2024}
+\begin{tab}{lrrrrrr}
+Portfolio & Total & CAGR & Vol. & Sharpe & Max. loss$^*$ & Trades\\\midrule
+Opposite band &59.2\%&8.2\%&9.5\%&0.87&11.0\%&934\\
+Band + VWAP &69.9\%&9.3\%&7.2\%&1.27&11.7\%&1,294\\
+Dynamic &322.9\%&27.5\%&14.3\%&1.77&10.0\%&1,294\\
+SPY &83.3\%&10.7\%&20.4\%&0.60&34.2\%&---\\
+\end{tab}
+\note{$^*$Maximum peak-to-trough decline in daily equity, shown as a positive magnitude on this page. Published values come from Tables 3 and 4 [1]. The authors label their annual rate IRR. We annualize geometric growth over 252 sessions.}
+\sub{Nasdaq bars through December 29, 2026}
+\begin{tab}{lrrrrrr}
+Portfolio & Final equity & CAGR & Vol. & Sharpe & Max. loss$^*$ & Trades\\\midrule
+Opposite band &\$178,464&6.98\%&9.37\%&0.77&10.99\%&1,352\\
+Band + VWAP &\$180,672&7.13\%&6.92\%&1.03&11.69\%&1,889\\
+Dynamic &\$475,542&19.92\%&14.48\%&1.33&23.16\%&1,889\\
+SPY &\$268,753&12.21\%&19.21\%&0.70&34.24\%&---\\
+\end{tab}
+\key{The full-run Sharpe happens to round to the paper's 1.33.} Agreement in individual months is a stronger check. The fixed VWAP exit improved risk-adjusted performance relative to the opposite band. Dynamic sizing raised both returns and the size of losses.
+
+The dynamic strategy gained on 27.2\% of all 2,163 sessions and 45.5\% of its 1,292 active sessions. At trade level, 40.7\% won. The paper reports a 43\% daily hit rate and 37\% trade hit rate. The denominator matters when comparing these figures.
+
+\go{04 \quad / \quad TRADE RECONSTRUCTION}{One exit came half an hour later}
+Figures 2, 4 and 5 show three trading days. Table 4 identifies six extreme trades, two per strategy. The checks below use Nasdaq where possible and the earlier archive [4] for 2008 and 2013. Returns use net trade P\&L divided by opening account equity.
+\begin{tab}{llrr}
+Day & Rule or event & Paper & Reconstructed\\\midrule
+Oct 13, 2008 & Opposite, long & $+6.0$\% & $+6.01$\%\\
+Oct 15, 2008 & Band + VWAP, short & $+4.6$\% & $+4.52$\%\\
+Nov 13, 2008 & Opposite, short & $-8.6$\% & $-8.18$\%\\
+Jul 31, 2013 & Dynamic, second long & $-2.9$\% & $-2.93$\%\\
+Oct 10, 2018 & Dynamic, short & $+9.1$\% & $+9.12$\%\\
+Mar 18, 2020 & Band + VWAP, second short & $-4.0$\% & $-3.89$\%\\
+Jan 20, 2022 & Opposite, long & $-2.19$\% & $-2.19$\%\\
+Jan 20, 2022 & Band + VWAP exit & 13:00 & 13:30\\
+Jan 31, 2022 & Opposite, long entry & 10:30 & 10:30\\
+Apr 29, 2022 & Opposite, short entry & 10:30 & 10:30\\
+\end{tab}
+\note{Both Figure 2 positions held to 16:00. A matching example does not establish an identical trade list.}
+\fig{example}
+\sub{January 20, 2022, Eastern time}
+At 13:00 the completed price was \$456.73, above both the upper band (\$455.33) and Nasdaq VWAP (\$456.5671). The other minute source [5] put VWAP at \$456.7280, just 0.2 cents below the price. Both runs stayed long. By 13:30 Nasdaq showed \$455.68 against \$456.5056 VWAP.
+
+The fixed portfolio bought 277 shares at \$456.721 and sold at \$455.709. The \$282.26 net loss was 0.22\% of opening equity. The paper describes a near-flat exit. A very small price or volume difference could change this decision. IQFeed data would be needed to identify the cause.
+
+\go{05 \quad / \quad MONTHLY RECONCILIATION}{Close tracking, different ending wealth}
+\key{The average absolute miss was 0.364 percentage points per month.} The heatmap shows Nasdaq bar return less the published return, in percentage points. Orange indicates lower returns. Blank cells fall outside the 87 full overlapping months.
+\fig{monthly}
+\begin{tab}{lrrrrr}
+Comparison & Months & Correlation & Mean error & RMSE & Same sign\\\midrule
+Jun 2018--Apr 2024 &71&0.9921&$-0.163$&0.525&68\\
+May 2024--Aug 2025 &16&0.9946&$+0.020$&0.432&16\\
+Entire overlap &87&0.9924&$-0.129$&0.509&84\\
+Depth, entire overlap &87&0.9894&$-0.472$&0.749&82\\
+\end{tab}
+\note{Signed means and root mean squared errors use percentage points. The FAQ rounds returns to one decimal percent. Twelve bar observations fall within 0.05 points of the reported value.}
+\fig[.81]{tracking}
+Compounding the rounded FAQ months gives \$561.15 per \$100 against \$502.42 on bars and \$374.80 with depth. The largest miss was November 2021 ($-5.02$\% versus $-3.2$\%). January 2024 missed by 1.45 points. Only June 2019, May 2020 and March 2022 changed sign. The fitted absolute error trend was effectively flat ($-0.004$ points per year).
+\note{Rounding limits the precision of the published wealth estimates [1, FAQ 24].}
+
+\go{06 \quad / \quad COVERAGE AND SENSITIVITY}{Three sources, separate histories}
+\key{We could check 206 distinct months, including 190 of the original 204.} The authors used IQFeed. We used Nasdaq TotalView [3] and two public minute archives [4, 5]. Neither public archive establishes an IQFeed or consolidated-tape equivalent. The analysis keeps these histories separate.
+\sub{Agreement with the published monthly table}
+\begin{tab}{llrrrr}
+Source & Matched months & Count & Corr. & MAE (pp) & Same sign\\\midrule
+Early A & Mar 2008--Jun 2009 &16&.9818&.433&15\\
+Early B & Sep 2009--Nov 2013 &51&.9804&.479&49\\
+Early C & Feb 2014--Apr 2021 &87&.9929&.336&85\\
+Sync A & Feb 2016--Jul 2019 &42&.9952&.305&40\\
+Sync B & Oct 2019--Aug 2025 &71&.9903&.344&69\\
+Nasdaq & Jun 2018--Aug 2025 &87&.9924&.364&84\\
+\end{tab}
+\note{MAE is mean absolute error in percentage points. Each comparison excludes the first and last calendar month of its underlying run, then intersects FAQ 24. Windows overlap. The 14 unmatched months are May 2007 through February 2008, July and August 2009, December 2013 and January 2014.}
+\sub{How often did the data change a decision?}
+\begin{tab}{lrrrrr}
+Against Nasdaq & Days & Slots & Price gap & VWAP gap & Target changes\\\midrule
+Early C &745&9,635&0.55¢&2.37¢&40\\
+Sync A &307&3,967&0.39¢&2.39¢&15\\
+Sync B &1,795&23,249&0.73¢&5.56¢&88\\
+\end{tab}
+Prices and VWAP show mean absolute gaps at shared checkpoints. Sync B differed on 83 sessions. Daily dynamic return correlation was 0.993, yet over those common dates Nasdaq gained 202.9\% versus 219.5\% on Sync B. Near a threshold, even identical closes can generate different trades.
+\sub{Coverage decisions}
+The early archive repeats 638,054 exact rows. We kept one copy, shifted its 07:30 opening labels forward two hours to align with Eastern sessions, and removed zero-volume placeholders. The clock interpretation is inferred. Early runs restart after incomplete opens on July 27, 2009 and December 23, 2013. Sync restarts after a missing close on August 12, 2019. Each restart uses fresh history and \$100,000.
+
+Nasdaq has 66 missing regular minutes across 11 sessions. The clock stays fixed. Absent checkpoint observations are skipped, existing exposure carries, and the lookback uses prior available slots. All opens, closes and required fills use observed prices.
+
+\go{07 \quad / \quad PUBLICATION SPLIT}{Performance after the paper appeared}
+The original table ends in April 2024. The research cutoff is the first trading session after the paper's May 10 date. The May update therefore includes eight sessions that precede the publication split. The period beyond FAQ 24 starts September 2, 2025.
+\fig{post}
+\begin{tab}{lrrrrr}
+Dynamic portfolio & Days & Total & CAGR & Sharpe & Drawdown\\\midrule
+Bars, through May 10 &1,503&308.92\%&26.63\%&1.72&$-9.96$\%\\
+Depth, through May 10 &1,503&224.99\%&21.85\%&1.44&$-11.10$\%\\
+Bars, post-publication &660&16.29\%&5.93\%&0.46&$-23.16$\%\\
+Depth, post-publication &660&2.84\%&1.07\%&0.14&$-27.86$\%\\
+Bars, beyond FAQ &334&$-5.15$\%&$-3.91$\%&$-0.17$&$-19.12$\%\\
+Depth, beyond FAQ &334&$-10.52$\%&$-8.04$\%&$-0.44$&$-22.74$\%\\
+\end{tab}
+\sub{The first year gives a different answer}
+In the first 252 post-publication sessions the bar portfolio gained 31.89\% and depth gained 25.20\%. Across all 660 sessions the gains fell to 16.29\% and 2.84\%, trailing SPY by 25.07 and 38.52 percentage points. From May 2024 through August 2025, the authors' updated monthly returns compound to 18.14\%, against 18.56\% on bars.
+
+After August 2025, the bar portfolio lost \$21,891 before commissions and another \$3,920 in fees. Execution costs alone cannot explain those losses. SPY gained 14.14\% over the same period.
+\note{Each window rebases the existing account without resetting its shares. The periods are retrospective. Publication timing does not establish that publication caused the decline.}
+
+\go{08 \quad / \quad INFERENCE}{How much alpha is distinguishable?}
+We regress daily strategy returns on contemporaneous SPY price returns with an intercept and zero cash yield. Alpha is 252 times the daily intercept. Beta measures co-movement. Newey--West intervals use ten lags, a finite-sample correction and normal critical values.
+\begin{tab}{lrrrr}
+Model and window & Alpha & 95\% interval & Beta & $p$\\\midrule
+Bars, all &20.15\%&[10.91, 29.39]\%&$-.071$&$<.001$\\
+Depth, all &16.02\%&[6.81, 25.24]\%&$-.070$&.001\\
+Bars, pre &25.32\%&[14.60, 36.03]\%&$-.053$&$<.001$\\
+Depth, pre &21.46\%&[10.77, 32.16]\%&$-.052$&$<.001$\\
+Bars, post &8.79\%&[$-8.77$, 26.34]\%&$-.135$&.327\\
+Depth, post &4.02\%&[$-13.41$, 21.45]\%&$-.131$&.651\\
+Bars, beyond FAQ &0.07\%&[$-26.25$, 26.40]\%&$-.254$&.996\\
+Depth, beyond FAQ &$-4.33$\%&[$-30.81$, 22.16]\%&$-.253$&.749\\
+\end{tab}
+\fig[.94]{alpha}
+\note{The dashed line marks May 13, 2024. Of 1,912 overlapping 252-session windows, 736 bar windows and 447 depth windows had a positive lower bound. These are pointwise intervals. Adjacent windows share 251 observations.}
+\sub{A direct test of change}
+Allowing both alpha and beta to change at publication, estimated alpha fell 16.53 percentage points for bars (95\% interval $-37.09$ to $+4.04$, $p=.115$) and 17.44 points for depth ($-37.89$ to $+3.01$, $p=.095$). The tests cannot distinguish the decline from sampling variation at 5\%.
+
+A separate maximum cumulative residual scan, leaving 252 sessions on either side, selected March 4, 2025 for bars and April 25 for depth. Circular ten-session blocks of centered null residuals gave search-adjusted $p=.150$ and $.151$ over 10,000 draws.
+
+\go{09 \quad / \quad MONTE CARLO}{What the sample can tell us about risk}
+We drew 10,000 paths per model and period. Each draw samples consecutive ten-session blocks with replacement, wrapping at the end and truncating to the original length. This keeps some local dependence and the observed proportions of trading opportunities in expectation.
+\fig[.94]{mc}
+\note{Simulated returns using only the 660 post-publication sessions. The figure uses common random draws for comparability. The table uses separate seeded draws for each experiment.}
+\begin{tab}{lrrr}
+Model and period & 95\% CAGR range & 95\% Sharpe range & Loss frequency\\\midrule
+Bars, all &10.04 to 30.95\%&0.76 to 1.86&0.01\%\\
+Depth, all &5.57 to 25.82\%&0.46 to 1.59&0.10\%\\
+Bars, post &$-10.47$ to 25.61\%&$-0.78$ to 1.50&25.57\%\\
+Depth, post &$-14.45$ to 19.52\%&$-1.13$ to 1.20&45.59\%\\
+Bars, beyond FAQ &$-24.22$ to 23.32\%&$-2.04$ to 1.22&63.0\%\\
+Depth, beyond FAQ &$-28.00$ to 18.57\%&$-2.42$ to 1.01&74.7\%\\
+\end{tab}
+\sub{The later path is much less certain}
+Using post-publication depth returns, the middle 95\% of cumulative outcomes spans $-33.55$\% to $+59.53$\%. The median maximum drawdown was 20.54\%, with a central range of 10.14\% to 40.27\%. Under bars the corresponding median was 17.32\%.
+
+The full-history paths include the unusually strong earlier years. Using that sample to describe recent uncertainty gives a much more reassuring picture than resampling the recent observations alone.
+\note{The percentages are empirical frequencies conditional on each sample and block length. They are neither forecasts nor independent evidence of a change. Blocks cannot recreate unseen shocks or fully preserve long regimes. The horizons differ by row.}
+
+\go{10 \quad / \quad RANDOMIZATION}{Did the signals align with the right days?}
+\key{The full sample beats randomly reassigned trading schedules. After publication the evidence is inconclusive.} Three controls examine distinct questions without changing the strategy's recorded trades.
+\sub{1. Reassign the daily trading schedule}
+For each of 10,000 trials, permute whole position paths among days of the same month and available checkpoint grid. Keep the receiving day's prices and original share budget. This preserves trading frequency, reversals and durations within each group. Flat days participate. Twenty-one full-sample days have no alternative date.
+\begin{tab}{lrrrr}
+Period & Actual bp/day & Null 95\% range & Raw $p$ & Holm $p$\\\midrule
+Full &7.62&$-3.76$ to 3.38&.0001&.0004\\
+Pre &9.78&$-4.37$ to 4.30&.0001&.0004\\
+Post &2.71&$-6.95$ to 5.75&.157&.313\\
+Beyond FAQ &$-1.09$&$-10.79$ to 7.72&.469&.469\\
+\end{tab}
+\sub{2. Randomize long and short direction}
+Independently flip the direction of all trades on each active day together with probability one half. Keep the entry and exit times, quantities and adverse trading costs. Across 10,000 trials, full-period performance averaged 8.73 basis points per trade against a null mean of $-0.50$. Post-publication performance averaged 3.02 against $-0.32$.
+\begin{tab}{lrrrr}
+Direction test & Full & Pre & Post & Beyond FAQ\\\midrule
+Actual bp per trade &8.73&11.33&3.02&$-1.15$\\
+One-sided $p$ &.0001&.0001&.204&.554\\
+Adjusted $p$ &.0008&.0008&1.000&1.000\\
+\end{tab}
+\sub{3. Randomize the entry clock}
+For 1,791 of 1,889 trades another same-day start could accommodate the observed duration. Uniform placement with the eventual direction and duration held fixed produced 39.77 bp per trade versus 8.73 observed ($p=1.00$). This control can place a winning long before the rise that triggered it, and individual relocated trades may overlap. It uses future information and cannot establish an executable advantage. The daily permutation above avoids that specific relocation problem.
+\note{One basis point (bp) is 0.01\%. Tests count draws at least as favorable as observed and add one to both numerator and denominator. Holm adjustment covers four schedule tests and, separately, eight direction and clock tests. Exchangeability is a modeling assumption.}
+
+\go{11 \quad / \quad TRADE ECONOMICS}{Winners had to pay for more losses}
+\key{The average winner was 1.81 times the size of the average loss.} Across 1,889 dynamic bar trades, 40.66\% won. Mean net P\&L was \$198.80 or \$0.135 per share when each trade receives equal weight. Total winning dollars divided by losing dollars was 1.24.
+\fig[.93]{trades}
+\note{Each bin spans ten basis points of start-of-day capital. The end bins include more extreme observations. Dollars reflect the size of the account when a trade occurred.}
+\begin{tab}{lrrrrr}
+Group & Trades & Win rate & Mean bp & Mean dollars & Net dollars\\\midrule
+Long &977&44.0\%&7.39&169&164,790\\
+Short &912&37.1\%&10.15&231&210,751\\\midrule
+First entry &1,292&40.9\%&9.22&204&264,151\\
+Re-entry &594&39.9\%&5.57&109&64,831\\
+Direct reversal &3&66.7\%&420.80&15,520&46,559\\\midrule
+Pre-publication &1,297&41.4\%&11.33&238&308,918\\
+Post-publication &592&39.0\%&3.02&113&66,624\\
+\end{tab}
+\sub{What changed}
+Average net profit per share fell from \$0.162 to \$0.076. Profit factor fell from 1.41 to 1.08 on bars and from 1.33 to 1.02 with depth. Only three trades reversed immediately. Their contribution is too concentrated to estimate a stable average.
+
+Winners averaged \$2,509 (median \$1,335). Losses averaged \$1,384 (median \$843). The longest winning and losing streaks were eight and eleven. Half of trades lasted between 30 and 180 minutes. The median was one hour.
+
+\go{12 \quad / \quad TRADE PATHS}{When the trades earned their returns}
+The 10:00 checkpoint accounted for 516 entries, or 27.3\% of the total. Gains were uneven across the day. All scheduled checkpoints remain in the backtest.
+\begin{tab}{lrrrrr}
+Entry, ET & Trades & Won & Net bp/trade & Dollars/trade & Profit factor\\\midrule
+10:00 &516&42.8\%&10.74&290&1.32\\
+10:30 &237&38.8\%&8.34&77&1.09\\
+11:00 &174&37.9\%&14.86&350&1.45\\
+11:30 &132&43.2\%&12.01&316&1.42\\
+12:00 &127&28.3\%&$-9.74$&$-316$&0.62\\
+12:30 &118&42.4\%&12.55&399&1.61\\
+13:00 &100&32.0\%&$-8.93$&$-499$&0.53\\
+13:30 &98&33.7\%&8.59&317&1.46\\
+14:00 &105&41.9\%&4.14&$-41$&0.95\\
+14:30 &108&41.7\%&16.43&658&1.79\\
+15:00 &82&53.7\%&11.20&11&1.01\\
+15:30 &92&52.2\%&16.03&532&2.19\\
+\end{tab}
+\note{Each row groups the same 1,889 trades by decision time. Basis points normalize by opening equity. Dollars carry larger weights later in the account's life. At 14:00 these two measures even have different signs.}
+\sub{Favorable and adverse excursions}
+We measured each position's largest move in either direction using minute highs and lows from entry up to, but excluding, the exit minute, plus the exit fill. Signs follow the position. Units here are basis points of the underlying entry price, before commission.
+\begin{tab}{lrrr}
+Median excursion & Favorable & Adverse & Holding time\\\midrule
+All trades &20.68&$-15.43$&60 min\\
+Long &16.71&$-12.01$&60 min\\
+Short &25.10&$-19.02$&60 min\\
+Pre-publication &22.57&$-15.79$&60 min\\
+Post-publication &17.26&$-14.67$&60 min\\
+\end{tab}
+The median favorable excursion fell by 5.31 bp after publication. The median adverse excursion narrowed by only 1.12 bp. Minute extremes do not reveal the order of high and low within a minute or what quantity was available at either price.
+
+\go{13 \quad / \quad MARKET CONDITIONS}{Which patterns carried over?}
+For each condition we compare the dynamic bar return with all other eligible days. Daily returns include flat sessions. The difference column measures the conditional mean less the complement in basis points. The final column uses a two-sided, ten-lag robust test of that difference.
+\begin{tab}{lrrrrr}
+Condition & Days & Mean bp & Sharpe & Difference & Raw $p$\\\midrule
+Prior narrowest of 4 &606&9.95&1.93&3.23&.428\\
+Prior narrowest of 7 &355&8.61&1.99&1.18&.786\\
+Inside day &195&4.76&1.15&$-3.14$&.521\\
+Outside day &217&8.52&1.11&1.00&.906\\
+Triangle &27&13.76&3.34&6.21&.643\\
+Trend day &171&$-1.68$&$-.25$&$-10.10$&.166\\
+Big tail &98&2.56&.49&$-5.30$&.554\\
+Extreme close &582&8.43&1.49&1.11&.793\\\midrule
+Monday &407&0.11&.03&$-9.25$&.036\\
+Tuesday &447&1.14&.23&$-8.17$&.063\\
+Wednesday &442&13.52&2.16&7.42&.139\\
+Thursday &434&8.56&1.36&1.17&.825\\
+Friday &433&14.40&2.23&8.48&.109\\\midrule
+VIX open above 20 &807&9.51&1.55&3.02&.442\\
+VIX open above 25 &368&12.46&1.96&5.83&.272\\
+VIX open above 30 &159&5.18&.75&$-2.64$&.775\\
+VIX open above 40 &40&$-8.49$&$-1.81$&$-16.41$&.141\\
+\end{tab}
+\key{None of 27 comparisons survived Holm adjustment at 5\%.} Monday gave the smallest unadjusted probability. Friday exceeded Wednesday on average. The authors' positive NR4 effect was smaller here. Their high-VIX Sharpe did not carry over. Cboe daily OPEN [6] is a proxy for the opening VIX observation, with no assurance of an exact 09:30 match.
+
+A prior-close five-day RSI regression gave $-0.079$ bp per RSI point (95\% interval $-0.317$ to $+0.159$, $p=.514$). RSI uses exponentially smoothed up and down moves with weight $1/5$ on a 0--100 scale. The paper reports $-3.25$. Units, sample and implementation need alignment before comparing magnitudes.
+\note{Gaps below $-1$\%, above $+1$\% and within that range averaged $-3.68$, $+0.60$ and $+8.74$ bp. Above and below the prior 200-day mean, returns averaged 6.32 and 8.97 bp. That comparison requires 200 previous closes, leaving 1,978 days.}
+
+\go{14 \quad / \quad EXTREME EVENTS}{Quarterly resilience had limits}
+FAQ 7 lists ten particularly weak quarters for the S\&P 500. Nine were fully available across the separate runs. The dynamic strategy earned a positive return in all nine. SPY price returns below use the same underlying source as the strategy in each row.
+\begin{tab}{llrrr}
+Quarter & Source & SPY & Published strategy & Reconstructed\\\midrule
+2008 Q3 &Early A&$-8.82$\%&19\%&18.75\%\\
+2008 Q4 &Early A&$-22.59$\%&16\%&15.26\%\\
+2009 Q1 &Early A&$-11.90$\%&8\%&9.23\%\\
+2010 Q2 &Early B&$-11.87$\%&2\%&0.77\%\\
+2011 Q3 &Early B&$-14.26$\%&7\%&4.40\%\\
+2015 Q3 &Early C&$-6.91$\%&9\%&8.16\%\\
+2018 Q4 &Nasdaq&$-13.93$\%&31\%&30.84\%\\
+2020 Q1 &Nasdaq&$-19.94$\%&7\%&5.78\%\\
+2022 Q2 &Nasdaq&$-16.47$\%&12\%&11.87\%\\
+\end{tab}
+\note{The first 2008 quarter has only 33 simulated sessions after warm-up. It is excluded. These quarters were selected by the authors. They do not form an independent sample of future crises.}
+\sub{What happened on the difficult days?}
+\begin{tab}{lrrrr}
+Selected Nasdaq sessions & Count & SPY & Bars & Depth\\\midrule
+Worst daily SPY returns &10&$-49.20$\%&7.19\%&7.11\%\\
+Worst daily SPY returns &25&$-71.07$\%&58.34\%&57.81\%\\
+Worst daily SPY returns &50&$-86.10$\%&139.98\%&137.45\%\\
+Largest absolute gaps &25&$-15.95$\%&$-2.27$\%&$-2.38$\%\\
+Largest reversals &25&$-17.83$\%&$-9.47$\%&$-9.71$\%\\
+Widest high--low ranges &25&3.65\%&23.02\%&22.61\%\\
+Highest VIX opens &25&3.47\%&0.72\%&0.62\%\\
+March 2020 halt dates &4&$-30.17$\%&$-2.17$\%&$-2.20$\%\\
+SPY drawdown at least 10\% &437&$-33.64$\%&70.97\%&62.85\%\\
+SPY drawdown at least 20\% &75&$-28.07$\%&$-2.54$\%&$-3.10$\%\\
+\end{tab}
+These returns compound only the selected days. Groups overlap and include hindsight. A reversal measures the larger distance from the high or low back to the nearer of open and close, scaled by open. The halt dates are March 9, 12, 16 and 18. The results show why a profitable crisis quarter offers no guarantee of protection on its worst days.
+
+\go{15 \quad / \quad CONCENTRATION AND DRAWDOWN}{How dependent were gains on a few trades?}
+\key{The best 20 trades contributed 95.2\% of net dollar profit.} Dollar attribution gives more weight to larger accounts. The last column instead removes the chosen contributions from each day's return and recompounds the remaining percentages. It holds the recorded trades fixed.
+\begin{tab}{lrrr}
+Removed group & Net dollars & Share of profit & Remaining return\\\midrule
+Best trade &45,087&12.0\%&334.2\%\\
+Best 5 trades &159,005&42.3\%&239.5\%\\
+Best 10 trades &238,118&63.4\%&188.1\%\\
+Best 20 trades &357,377&95.2\%&101.3\%\\
+Best 50 trades &624,427&166.3\%&$-7.9$\%\\
+Top 1\% of days (22) &359,954&95.8\%&95.0\%\\
+Top 5\% of days (109) &923,328&245.9\%&$-67.2$\%\\
+Best month, July 2024 &35,103&9.3\%&338.1\%\\
+Best year, 2024 &112,986&30.1\%&266.8\%\\
+Calendar 2020 &34,479&9.2\%&282.1\%\\
+VIX open above 30 &24,717&6.6\%&342.1\%\\
+\end{tab}
+\note{Ranking uses net dollars. Winners can exceed 100\% of net profit because losses offset them. The largest trade occurred October 10, 2025. Its \$45,087 gain equaled 9.53\% of opening equity.}
+\fig[.93]{dd}
+Both models last peaked April 24, 2025. Both reached their deepest drawdown October 9, 2026 and remained below their peaks for 419 sessions through the end. Bars finished 12.83\% below peak and depth 18.85\% below peak. The worst rolling 5, 21, 63 and 252 sessions lost 6.38\%, 8.36\%, 10.59\% and 19.34\% on bars. With depth those losses reached 6.74\%, 9.18\%, 11.45\% and 22.83\%.
+
+\go{16 \quad / \quad POSITION SIZING}{How leverage shaped the result}
+The fixed and dynamic VWAP portfolios opened the same 1,889 trades. This paired comparison holds the direction and exit rule constant. It isolates the historical effect of the paper's sizing rule, including compounding and rounding to whole shares.
+\begin{tab}{lrrrr}
+Nasdaq, entire run & Fixed bars & Dynamic bars & Fixed depth & Dynamic depth\\\midrule
+Total return &80.67\%&375.54\%&65.73\%&234.21\%\\
+CAGR &7.13\%&19.92\%&6.06\%&15.09\%\\
+Sharpe &1.03&1.33&0.88&1.04\\
+Maximum drawdown &11.69\%&23.16\%&12.25\%&27.86\%\\
+\end{tab}
+\sub{Exposure assigned at the open}
+\begin{tab}{lrrrrr}
+Leverage & Days & Active & Fixed bars & Dynamic bars & Dynamic depth\\\midrule
+Up to $1\times$ &98&49.0\%&$-4.04$\%&1.56\%&1.10\%\\
+Over 1 to 2 &687&58.8\%&32.40\%&54.08\%&43.98\%\\
+Over 2 to 3 &693&58.3\%&12.62\%&31.86\%&16.82\%\\
+Over 3, under 4 &407&61.9\%&15.57\%&64.10\%&49.96\%\\
+At $4\times$ cap &278&66.2\%&9.26\%&40.43\%&31.05\%\\
+\end{tab}
+\note{Returns compound only the days in each row. There are different numbers of days in each group. Active is the proportion with at least one trade. The groups describe market conditions under the original sizing rule.}
+Average assigned leverage was $2.48\times$. The cap applied on 12.9\% of sessions. On traded days, actual shares valued at the open averaged $2.52\times$ starting equity. Positions were open for 25.5\% of regular trading minutes. The average daily exposure weighted by the fraction of the day invested was $0.65\times$.
+\sub{A cost of carrying more exposure}
+During the dynamic portfolio's 367-session peak-to-trough decline, fixed VWAP lost 9.90\% and dynamic lost 23.16\% on bars. The depth portfolio lost 27.86\%. Average assigned leverage in this window was $2.76\times$.
+
+On 47 days when realized 14-session volatility rose more than 25\% versus the prior close, the fixed strategy earned 57.74\% compounded and dynamic earned 213.28\%. This outcome-defined group captures large moves by construction. The volatility jump was known only at the close.
+\note{Dynamic Sortino and Calmar ratios were 2.58 and 0.86 on bars, versus 1.96 and 0.54 with depth. Post-publication they fell to 0.88 and 0.26 on bars, and 0.26 and 0.04 with depth.}
+
+\go{17 \quad / \quad EXECUTION}{The cost of executing at quoted depth}
+\key{A common set of signals produced different fill prices and later position sizes.} For each intraday order, the depth model takes the first Nasdaq MBP-10 update at least 50 ms after the decision. It sweeps the relevant side, combining reversal quantities. Median completion time was 53.3 ms after decision. The 95th percentile was 98.7 ms.
+\fig{book}
+\note{Share-weighted signed costs. The dot includes movement from the next-minute open to the arrival midpoint. It can fall below the bars when that movement favors the trade. The close uses the same bar proxy in both runs.}
+\begin{tab}{lr}
+Dynamic wealth reconciliation & Dollars\\\midrule
+Ending bar equity &475,541.69\\
+Less price difference at depth quantities &87,233.54\\
+Less change in shares at net bar economics &54,100.89\\
+Ending depth equity &334,207.25\\
+\end{tab}
+The ending wealth gap was \$141,334. The 3,133 intraday orders traded 3.98 million shares. Average cost versus the next open was 2.292 cents per share, comprising 0.022 cents of midpoint movement, 0.890 cents of half-spread and 1.381 cents beyond the best quote. Costs exceeded the assumed 0.1 cent on 85.5\% of orders. At 10:00 the average was 5.07 cents and 67 of the 83 orders requiring further updates occurred then.
+
+The three reversal orders cost 6.09 cents per share on average. With VIX above 25, mean cost was 2.59 cents, versus 2.26 otherwise. On bars, commissions of \$20,354 and slippage of \$5,815 consumed 6.51\% of \$401,711 before costs.
+\note{The decomposition values bar net profit per share at the difference in portfolio quantities, then applies signed fill differences to depth shares. Components round independently. Replay uses only positive displayed size changes within two seconds. Single-venue depth omits routing, queueing, hidden shares and market response. Closing auction prices were unavailable. A one-cent adverse change on 1,016,529 bar closing shares would cost \$10,165 at fixed size.}
+
+\go{18 \quad / \quad AUDIT AND SOURCES}{How to reproduce the study}
+\sub{Controls and limitations}
+Fresh Nasdaq runs matched the saved daily, signal and trade records. A separate calculation reconstructed all 27,998 checkpoints. No target differed. The largest VWAP discrepancy was below $2\times10^{-12}$ dollars. A second ledger check reconciled share counts, commissions and daily equity across 21 active portfolios to well below a cent. These checks establish internal consistency. They cannot identify every convention in the authors' MATLAB implementation.
+
+The authors' public Python example [2] adjusts the previous close for dividends and includes a minimum order commission. The frozen repository uses supplied prices and per-share costs. Those distinctions, data coverage, vendor timestamps and closing prints can all matter. Financing, borrow, taxes, dividends, cash yield and margin calls are omitted. The original IQFeed database and actual broker fills remain unavailable.
+\sub{Definitions and reproducibility}
+Volatility and Sharpe use sample standard deviation, 252 sessions and all flat days. Sortino uses root mean squared downside returns relative to zero. Calmar divides CAGR by absolute maximum drawdown. A positive return is a win. All ratios are historical. Dollar results use the original equity path.
+
+Patterns use the previous completed session. Narrow ranges include ties. Inside and outside require both boundaries to move inward or outward. Triangles sit inside each of the preceding two ranges. Trend days cross from one outer 15\% band to the other with range above the previous 14-day mean. Big tails place both open and close in the same outer quartile. Extreme closes use the outer deciles. These conventions approximate Section 4 where definitions allow interpretation.
+
+The companion archive contains scripts, input instructions and CSV evidence. The primary random seed is 20261231. Schedule permutations use 9601. Run the scripts from the repository root, then compile the supplied source with Tectonic. The report builds independently from its ten included figures.
+\sub{Sources}
+{\small
+[1] Zarattini, Aziz and Barbon. \href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4824172}{\textit{Beat the Market: An Effective Intraday Momentum Strategy for S\&P500 ETF (SPY)}}. Supplied edition, pp. 6--25, Tables 3, 4 and A1, FAQs 4, 7 and 24.\par
+[2] Concretum Group. \href{https://concretumgroup.com/python-backtesting-beat-the-market-an-effective-intraday-momentum-strategy-for-the-sp500-etf-spy/}{Authors' Python walkthrough}. Implementation comparison only.\par
+[3] Databento. \href{https://databento.com/docs/schemas/ohlcv}{Minute OHLCV} and \href{https://databento.com/docs/schemas/mbp-10}{MBP-10}. Local XNAS.ITCH SPY cache, May 2018--December 2026.\par
+[4] Rockinbrock. \href{https://www.kaggle.com/datasets/rockinbrock/spy-1-minute-data}{SPY 1-Minute Data}, 2008--2021, Kaggle. Early A, B and C.\par
+[5] Garyliuwen. \href{https://huggingface.co/datasets/Garyliuwen/historical-market-data}{Historical market data}, SPY one-minute file, 2016--October 2026. Sync A and B.\par
+[6] Cboe. \href{https://www.cboe.com/tradable-products/vix/vix-historical-data}{VIX historical data}. Daily OPEN field, matched to all 2,163 sessions.\par}
+\end{document}

@@ -4,6 +4,7 @@ Python backtester for the SPY intraday momentum strategy in *Beat the Market: An
 
 ## Research reports
 
+- [SPY replication study (PDF)](reports/replication/SPY_Replication.pdf) compares the strategy with the paper's monthly returns, tests performance after publication and measures execution costs using Nasdaq order book data. See the [LaTeX source](reports/replication/SPY_Replication.tex) and [reproduction instructions](reports/replication/README.md).
 - [Original backtest findings (Word)](reports/SPY_Backtest_Findings.docx) compares all three strategies against buy and hold across 2,163 sessions from May 22, 2018 through December 29, 2026.
 - [SPY intraday momentum and alpha decay (PDF)](reports/SPY_Alpha_Decay.pdf) covers the publication split, alpha, rolling returns, six trading intervals and the first two seconds of Nasdaq book updates around each entry. The [LaTeX source](reports/SPY_Alpha_Decay.tex) uses the three images in [reports/figures](reports/figures). Build from the project root with `tectonic reports/SPY_Alpha_Decay.tex`.
 
